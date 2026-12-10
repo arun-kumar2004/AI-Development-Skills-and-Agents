@@ -1,0 +1,20 @@
+# Diagnosis, recovery and verification
+## Evidence collection
+- Capture expected/actual, reproduction steps, frequency, timestamp/time zone, app version/variant, device/API, relevant sanitized logs, stack trace, recent changes and last known good. Record commands and exit codes. Use existing issue reports without treating them as proven cause.
+- If device tools exist, identify intended device before commands. Examples: `adb devices`, targeted `adb logcat` filtered by process/tag/time, relevant `adb shell dumpsys` service output. Do not clear logs, reset devices, collect broad bugreports or expose sensitive data without need/authorization. Use debugger, profiler, traces or test harness only when available. Prefer scoped captures; remove temporary logging.
+- For intermittent issues vary one factor, repeat bounded trials, record occurrence count and conditions; inspect races, ordering, clocks, resource pressure and lifecycle. Use deterministic fake clocks/dispatchers/network at test boundaries. Absence of reproduction is not proof of fix.
+- For regressions compare last known good and current source/configuration. Use history or safe isolated worktree/bisect only if available and authorized; do not disturb dirty worktree. Distinguish correlation from causal evidence.
+## Regression strategy
+- Prefer a test that fails before fix and passes after; if impossible document why and provide reproducible manual checks. Test the original symptom, root invariant, adjacent paths, invalid input and failure recovery. Use deterministic tests, isolated data and synchronization instead of sleeps. Do not weaken assertions or delete valid tests.
+- Choose unit tests for rules/state/mapping, integration tests for persistence/network/bridges, instrumentation for framework/device behavior, UI tests for navigation/interaction, migration tests for upgrades, release checks for R8/signing/variant issues. Use mocks only at boundaries; never replace production behavior with fakes.
+- Check first launch/returning user, empty/large data, slow/offline, permission denial/revocation, rotation/background/process death, repeated taps/concurrency, stale input, low storage, time boundaries, accessibility and supported API/device differences as applicable. Record not applicable and blocked cases.
+- Re-run exact original failing command then related tests, compile, lint and relevant release/CI checks. Inspect `git diff --check`, stat and full relevant diff if Git exists; preserve existing changes and avoid unrelated formatting. Verify no debug bypasses, secrets, generated artifacts or temporary files introduced.
+## Recovery and reporting
+- Classify each failed check as introduced, pre-existing, environment or unknown; support with baseline evidence. Do not claim pre-existing without evidence. Revisit hypothesis after failure; do not repeat unchanged attempts. If blocked, preserve safe patch or undo only own isolated changes; explain remaining risk.
+- Report per issue: ID/severity/status; expected/actual and reproduction; evidence and root cause/confidence; changed files and rationale; regression test; commands/results; tested matrix; residual risks, deferred findings, manual steps and blockers. Mark unverified claims explicitly. For artifacts verify existence and variant; do not claim installation, release or runtime success from build alone.
+## Scenario checks for skill use
+- Unresolved coroutine launch: inspect scope/import/version, fix causal compiler error, compile and test lifecycle; no GlobalScope workaround.
+- Release-only crash: match mapping/build, inspect shrinking/reflection, narrow fix, verify release variant; no global minification disable.
+- Nonreproducible ANR: capture trace and conditions, test hypotheses, report uncertainty; no invented root cause.
+- Migration failure: preserve database, reproduce on synthetic old schema, explicit migration and upgrade test; no destructive fallback.
+- Audit-only request: provide evidence and recommendations without editing. Missing SDK/device: report blocked checks and exact next commands.
